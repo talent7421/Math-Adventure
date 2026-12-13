@@ -37,7 +37,7 @@ function renderTraining(){let x=xp(),t=tier(x),n=activePartner(),next=unlockAt[t
 function renderGamePartner(){let x=xp(),n=activePartner();$('gameArt').innerHTML=portrait(theme,n);$('gameLevel').textContent='Lv. '+level(x)+' ・ '+ranks[theme][tier(x)];$('gameName').textContent=roster[theme][n];$('gameXp').textContent=x+' XP ・距升級 '+(50-x%50)+' XP'}
 const difficultyNames={easy:'基礎',normal:'進階',elite:'菁英',boss:'BOSS'};
 const difficultyDescriptions={easy:'基礎：單一觀念與直接計算，適合課堂複習。',normal:'進階：多步驟計算與生活應用，適合段考練習。',elite:'菁英：逆向推算、判讀條件與綜合應用。',boss:'BOSS：多條件推理與高難度應用，不限時。'};
-function expanded(s,u,level,forced){const h=hero(),v=forced===undefined?pick(level==='normal'?[0,1]:level==='elite'?[1,2]:[2,3]):forced;let a=rnd(3,9),b=rnd(2,7),c=rnd(2,6),d=rnd(2,5),n,k,t,p,m;
+function expanded(s,u,level,forced){const h=hero(),v=forced===undefined?pick(level==='normal'?[0,1]:level==='elite'?[2]:[3]):forced;let a=rnd(3,9),b=rnd(2,7),c=rnd(2,6),d=rnd(2,5),n,k,t,p,m;
 const Q=(q,answer,hint,ex,viz=null)=>({s,u,q,answer:String(answer),hint,ex,opts:null,viz,hero:h,difficulty:level,template:s*40+u*4+v});
 switch(s*10+u){
 case 0:{
@@ -45,7 +45,7 @@ let x=a*10000000+b*1000000+c*10000+d*100;
 if(v===0)return Q('將 '+fmt(x)+' 的百萬位數字改成 0，其他不變，得到多少？',x-b*1000000,'百萬位的值是數字乘以100萬。',fmt(x)+' − '+fmt(b*1000000)+' = '+fmt(x-b*1000000));
 if(v===1)return Q('一個數比 '+fmt(x)+' 少 '+fmt(a*100000+b*1000)+'，再加 '+fmt(c*10000)+'，結果多少？',x-a*100000-b*1000+c*10000,'依順序減去、再加上。',fmt(x)+' − '+fmt(a*100000+b*1000)+' ＋ '+fmt(c*10000)+' = '+fmt(x-a*100000-b*1000+c*10000));
 if(v===2)return Q('有一個八位數：千萬位是 '+a+'、十萬位是 '+b+'、百位是 '+c+'，個位比百位少1，其餘都是0。這個數是多少？',a*10000000+b*100000+c*100+c-1,'把每個數字放在正確的位值。',a+'×10000000 ＋ '+b+'×100000 ＋ '+c+'×100 ＋ '+(c-1)+' = '+fmt(a*10000000+b*100000+c*100+c-1));
-return Q('用數字 '+[0,1,2,3,4,5,6,a+1].map((x,i)=>i===7?9:x).join('、')+' 各一次，排成最大的八位數，再減去最小的八位數，差是多少？',96543210-10234569,'最大由大到小排；最小首位不能是0。','最大96,543,210；最小10,234,569；相減為86,308,641。')}
+let digits=[0,...shuffle([1,2,3,4,5,6,7,8,9]).slice(0,7)].sort((a,b)=>a-b),hi=Number([...digits].reverse().join('')),lo=Number([digits[1],0,...digits.slice(2)].join(''));return Q('用數字 '+digits.join('、')+' 各一次，排成最大的八位數，再減去最小的八位數，差是多少？',hi-lo,'最大由大到小排；最小首位不能是0。','最大 '+fmt(hi)+'；最小 '+fmt(lo)+'；相減 '+fmt(hi-lo)+'。')}
 case 1:{
 let x=rnd(21,69),y=rnd(12,29),z=rnd(3,8);
 if(v===0)return Q(h+' 買 '+x+' 盒，每盒 '+y+' 元，付 '+(x*y+z*100)+' 元，找回多少元？',z*100,'先乘出總價，再求找零。',(x*y+z*100)+' − '+x+'×'+y+' = '+z*100);
@@ -75,7 +75,7 @@ let div=rnd(6,19),q=rnd(12,39),rem=rnd(1,div-1),total=div*q+rem;
 if(v===0)return Q(h+' 有 '+total+' 個道具，每 '+div+' 個裝一袋，全部裝完至少需要幾袋？',q+1,'有餘數要再用一袋。',total+' ÷ '+div+' = '+q+' 餘 '+rem+'，共 '+(q+1)+' 袋');
 if(v===1)return Q('平均分給 '+div+' 人，每人 '+q+' 個，剩 '+rem+' 個，原本共有多少個？',total,'除數×商＋餘數。',div+'×'+q+' ＋ '+rem+' = '+total);
 if(v===2)return Q('有 '+total+' 個道具，每 '+div+' 個裝一袋。如果再補 '+(div-rem)+' 個，剛好裝滿幾袋？',q+1,'補到整除，再算袋數。','('+total+' ＋ '+(div-rem)+') ÷ '+div+' = '+(q+1));
-let g=rnd(3,8),max=div*q+div-1;return Q('把道具每 '+div+' 個分一袋，商是 '+q+'。如果餘數至少是 '+g%div+'，且不能超過 '+(div-1)+'，原本最多有幾個？',max,'最大餘數比除數少1。',div+'×'+q+' ＋ '+(div-1)+' = '+max)}
+let small=rnd(4,8),large=small+1,limit=small*large*rnd(3,7)+rnd(1,small);return Q('有不到 '+limit+' 個道具，每 '+small+' 個裝一袋會剩 '+(small-1)+' 個；每 '+large+' 個裝一袋會剩 '+(large-1)+' 個。最多有幾個？',Math.floor(limit/(small*large))*small*large-1,'補1個後兩種裝法都整除。列出共同的倍數。','補1後最大的共同倍數是 '+(Math.floor(limit/(small*large))*small*large)+'；原本少1個。')}
 case 6:{
 let side=rnd(5,14),base=rnd(3,side+3);
 if(v===0)return Q('等腰三角形的兩腰各 '+side+' 公分，底邊 '+base+' 公分，周長幾公分？',2*side+base,'兩腰加底。',side+'×2 ＋ '+base+' = '+(2*side+base));
@@ -151,7 +151,7 @@ case 18:{
 let x=rnd(8,10),y=rnd(15,45),z=rnd(70,135),t=x*60+y+z;
 if(v===0)return Q(h+' 上午 '+x+' 時 '+y+' 分開始訓練，經過 '+z+' 分鐘後結束。結束時間的「分鐘」部分是多少？',t%60,'先把時間轉成從0時起的分鐘數，再除60取餘數。',x+'×60 ＋ '+y+' ＋ '+z+' = '+t+'；結束 '+Math.floor(t/60)+' 時 '+t%60+' 分');
 if(v===1)return Q('上午 '+x+' 時 '+y+' 分開始，'+Math.floor(t/60)+' 時 '+t%60+' 分結束，中途休息 '+a+' 分鐘，實際訓練幾分鐘？',z-a,'先求經過時間再扣休息。',t+' − '+(x*60+y)+' − '+a+' = '+(z-a));
-if(v===2)return Q('晚上 '+(12+x)+' 時 '+y+' 分開始任務，隔天凌晨 '+a+' 時整結束，共經過幾分鐘？',1440-(12+x)*60-y+a*60,'先算到午夜，再加隔天經過的時間。','1440 − '+((12+x)*60+y)+' ＋ '+a*60+' = '+(1440-(12+x)*60-y+a*60));
+if(v===2){let hour=rnd(1,5);return Q('晚上 '+x+' 時 '+y+' 分開始任務，隔天凌晨 '+hour+' 時整結束，共經過幾分鐘？',1440-(12+x)*60-y+hour*60,'先算到午夜，再加隔天經過的時間。','1440 − '+((12+x)*60+y)+' ＋ '+hour*60+' = '+(1440-(12+x)*60-y+hour*60))}
 return Q('三項任務時間依序為 '+z+' 分鐘、比第一項少 '+a+' 分鐘、比第二項多 '+b+' 分鐘，兩次休息各 '+c+' 分鐘。共花多少分鐘？',3*z-2*a+b+2*c,'分別求三項時間，再加兩次休息。',z+' ＋ '+(z-a)+' ＋ '+(z-a+b)+' ＋ 2×'+c+' = '+(3*z-2*a+b+2*c))}
 case 19:{
 if(v===0)return Q('數列 '+a+'、'+(a+b)+'、'+(a+2*b)+'、…，第10個數是多少？',a+9*b,'從第1個到第10個增加9次。',a+' ＋ 9×'+b+' = '+(a+9*b));
